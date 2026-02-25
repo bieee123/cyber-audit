@@ -181,13 +181,38 @@ $categoryIcons = [
             </p>
             <?php endif; ?>
         </div>
-        <?php if ($action !== 'add'): ?>
-        <a href="/?page=vulnerabilities&action=add<?= $assetId ? '&asset=' . $assetId : '' ?>"
-           class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition">
-            <i class="fas fa-plus mr-2"></i>Add Vulnerability
-        </a>
+        <?php if ($action !== 'add' && $action !== 'edit'): ?>
+        <div class="flex gap-2">
+            <!-- Quick link to add vulnerability -->
+            <a href="/?page=vulnerabilities&action=add<?= $assetId ? '&asset=' . $assetId : '' ?>"
+               class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition shadow-lg">
+                <i class="fas fa-plus mr-2"></i>Add Vulnerability
+            </a>
+            <!-- Quick link to assets if no asset selected -->
+            <?php if (!$assetId): ?>
+            <a href="/?page=assets" class="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition">
+                <i class="fas fa-server mr-2"></i>Go to Assets
+            </a>
+            <?php endif; ?>
+        </div>
         <?php endif; ?>
     </div>
+
+    <!-- Quick Help Box -->
+    <?php if ($action !== 'add' && $action !== 'edit' && empty($assetVulns)): ?>
+    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+        <h3 class="font-semibold text-blue-800 mb-2">
+            <i class="fas fa-info-circle mr-2"></i>Getting Started
+        </h3>
+        <ol class="text-blue-700 text-sm space-y-1">
+            <li>1. Make sure you have created an <strong>Organization</strong></li>
+            <li>2. Add at least one <strong>Asset</strong> to the organization</li>
+            <li>3. Click <strong>"Add Vulnerability"</strong> button above</li>
+            <li>4. Select an asset and choose vulnerabilities from the OWASP list</li>
+            <li>5. Set likelihood and impact to calculate risk score</li>
+        </ol>
+    </div>
+    <?php endif; ?>
 
     <!-- Stats Summary -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
@@ -265,10 +290,12 @@ $categoryIcons = [
                         <?php foreach ($vulnByCategory as $category => $vulns): ?>
                         <optgroup label="<?= e(ucfirst(str_replace('_', ' ', $category))) ?>">
                             <?php foreach ($vulns as $vuln): ?>
-                            <option value="<?= $vuln['id'] ?>" 
+                            <option value="<?= $vuln['id'] ?>"
                                 data-likelihood="<?= $vuln['likelihood'] ?>"
                                 data-impact="<?= $vuln['impact'] ?>"
                                 data-risk="<?= $vuln['risk_score'] ?>"
+                                data-controls="<?= e($vuln['related_control_codes'] ?? '') ?>"
+                                data-suggested="<?= e($vuln['suggested_control'] ?? '') ?>"
                                 <?= post('vulnerability_id') == $vuln['id'] ? 'selected' : '' ?>>
                                 <?= e($vuln['vuln_name']) ?> (<?= e($vuln['vuln_code']) ?>)
                             </option>
@@ -276,6 +303,23 @@ $categoryIcons = [
                         </optgroup>
                         <?php endforeach; ?>
                     </select>
+                    <p class="text-xs text-gray-500 mt-1">
+                        <i class="fas fa-info-circle mr-1"></i>Each vulnerability automatically maps to relevant ISO 27001 controls for audit checklist generation.
+                    </p>
+                </div>
+
+                <!-- Related Controls Display (Module 4.5) -->
+                <div class="md:col-span-2 hidden" id="related_controls_box">
+                    <label class="block text-gray-700 font-medium mb-2">
+                        <i class="fas fa-clipboard-check mr-2"></i>Related ISO 27001 Controls (Auto-generated Checklist Items)
+                    </label>
+                    <div id="related_controls_list" class="space-y-2"></div>
+                    <div class="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                        <p class="text-sm text-blue-800">
+                            <i class="fas fa-lightbulb mr-1"></i>
+                            <strong>Module 4.5:</strong> When you add this vulnerability, the related audit controls will be automatically suggested for your audit checklist.
+                        </p>
+                    </div>
                 </div>
                 <?php else: ?>
                 <div class="md:col-span-2">
@@ -380,10 +424,34 @@ $categoryIcons = [
         const option = this.options[this.selectedIndex];
         const likelihood = option.getAttribute('data-likelihood');
         const impact = option.getAttribute('data-impact');
-        
+        const controls = option.getAttribute('data-controls');
+        const suggested = option.getAttribute('data-suggested');
+
         if (likelihood) document.getElementById('likelihood').value = likelihood;
         if (impact) document.getElementById('impact').value = impact;
+
+        // Show related controls (Module 4.5)
+        const controlsBox = document.getElementById('related_controls_box');
+        const controlsList = document.getElementById('related_controls_list');
         
+        if (controls && controls.trim()) {
+            const controlCodes = controls.split(',').map(c => c.trim());
+            let html = '<div class="grid grid-cols-1 md:grid-cols-2 gap-2">';
+            controlCodes.forEach(code => {
+                html += '<div class="p-2 bg-purple-50 border border-purple-200 rounded text-sm">';
+                html += '<i class="fas fa-check-square text-purple-600 mr-2"></i><strong>' + code + '</strong>';
+                html += '</div>';
+            });
+            html += '</div>';
+            if (suggested) {
+                html += '<p class="text-xs text-gray-600 mt-2"><i class="fas fa-lightbulb text-yellow-500 mr-1"></i><strong>Suggested Control:</strong> ' + suggested + '</p>';
+            }
+            controlsList.innerHTML = html;
+            controlsBox.classList.remove('hidden');
+        } else {
+            controlsBox.classList.add('hidden');
+        }
+
         calculateRiskScore();
     });
     

@@ -1,0 +1,214 @@
+================================================================================
+                    SECURITY INCIDENT LOG
+                    Period: Q1 2026 (Jan - Mar)
+                    Organization: Sample Corp
+================================================================================
+
+INCIDENT #2026-001
+==================
+Date/Time: January 15, 2026 09:23 AM
+Severity: LOW
+Category: Policy Violation
+Status: RESOLVED
+
+Description:
+Employee accessed work computer without locking screen when leaving desk.
+Observed by security during routine floor walk.
+
+Impact:
+Potential unauthorized access to workstation containing sensitive customer data.
+
+Response Actions:
+1. Immediate reminder given to employee
+2. Manager notified of incident
+3. Mandatory security awareness training assigned
+
+Resolution:
+Employee completed security awareness training on Jan 20, 2026.
+No evidence of unauthorized access found.
+
+Lessons Learned:
+Consider implementing automatic screen lock after 5 minutes of inactivity.
+
+Closed By: J. Smith, Security Officer
+Closed Date: January 22, 2026
+
+================================================================================
+
+INCIDENT #2026-002
+==================
+Date/Time: February 3, 2026 02:45 AM
+Severity: MEDIUM
+Category: Failed Authentication Attempts
+Status: RESOLVED
+
+Description:
+Automated alert triggered for multiple failed login attempts on admin account.
+Source IP: 203.0.113.45 (External)
+Target Account: admin
+Failed Attempts: 47 over 15 minutes
+
+Impact:
+No successful breach. Account locked per policy after 5 attempts.
+
+Response Actions:
+1. Source IP blocked at firewall
+2. Password reset for admin account (precautionary)
+3. Review of authentication logs completed
+4. Threat intelligence check performed
+
+Resolution:
+Attack appears to be automated credential stuffing attempt.
+No compromise detected. IP added to permanent blocklist.
+
+Lessons Learned:
+Consider implementing geo-blocking for admin interface.
+Recommend MFA rollout acceleration.
+
+Closed By: M. Johnson, SOC Analyst
+Closed Date: February 3, 2026
+
+================================================================================
+
+INCIDENT #2026-003
+==================
+Date/Time: February 18, 2026 11:30 AM
+Severity: HIGH
+Category: Malware Detection
+Status: RESOLVED
+
+Description:
+Endpoint protection detected Trojan.GenericKD on workstation in Finance dept.
+User: finance.user01
+Workstation: FIN-WS-015
+Detection: Real-time scan during file download
+
+Impact:
+Malware quarantined before execution. No data exfiltration detected.
+Potential financial fraud attempt via trojanized invoice document.
+
+Response Actions:
+1. Workstation isolated from network
+2. Full malware scan completed
+3. Forensic image created
+4. User credentials reset
+5. Email gateway rules updated
+6. Similar files scanned across organization
+
+Resolution:
+Malware successfully contained and removed.
+Source identified as phishing email with malicious attachment.
+Email domain added to blocklist organization-wide.
+
+Lessons Learned:
+Enhanced phishing awareness training needed for Finance team.
+Consider implementing application whitelisting.
+
+Closed By: R. Williams, Incident Response Lead
+Closed Date: February 25, 2026
+
+================================================================================
+
+INCIDENT #2026-004
+==================
+Date/Time: March 5, 2026 04:15 PM
+Severity: LOW
+Category: System Anomaly
+Status: RESOLVED
+
+Description:
+Unusual outbound network traffic detected from development server.
+Server: DEV-SRV-003
+Destination: Unknown external IP (198.51.100.23)
+Volume: 2.3 GB over 4 hours
+
+Impact:
+Investigation revealed legitimate backup to secondary cloud storage.
+Misconfigured backup job caused unexpected traffic pattern.
+
+Response Actions:
+1. Network traffic analyzed
+2. Server administrator contacted
+3. Backup configuration reviewed
+4. Network monitoring rules updated
+
+Resolution:
+No security breach. Backup job reconfigured to use designated backup window.
+Documentation updated to prevent future false positives.
+
+Closed By: K. Lee, Network Security Engineer
+Closed Date: March 6, 2026
+
+================================================================================
+
+INCIDENT #2026-005
+==================
+Date/Time: March 20, 2026 08:00 AM
+Severity: MEDIUM
+Category: Unauthorized Access Attempt
+Status: IN PROGRESS
+
+Description:
+Former employee attempted to access company VPN using old credentials.
+User: terminated.employee
+Attempts: 3 failed login attempts
+Time: Outside business hours
+
+Impact:
+Access denied. Account was not properly disabled during termination.
+
+Response Actions:
+1. Account immediately disabled
+2. All active sessions terminated
+3. Access audit initiated for all terminated employees
+4. HR termination process under review
+
+Current Status:
+Reviewing access logs for past 30 days.
+Audit of 15 terminated employee accounts in progress.
+Expected completion: March 27, 2026
+
+Pending Actions:
+[ ] Complete access log review
+[ ] Update termination checklist
+[ ] Implement automated account disable trigger from HR system
+
+Reported By: Automated Access Control System
+Assigned To: A. Garcia, Identity Management Lead
+
+================================================================================
+
+QUARTERLY SUMMARY
+=================
+
+Total Incidents: 5
+- Critical: 0
+- High: 1
+- Medium: 2
+- Low: 2
+
+Incidents by Category:
+- Policy Violation: 1
+- Authentication: 1
+- Malware: 1
+- System Anomaly: 1
+- Unauthorized Access: 1
+
+Average Resolution Time: 4.2 days
+Incidents Resolved: 4
+Incidents In Progress: 1
+
+Trend Analysis:
+- 20% decrease from Q4 2025
+- No successful breaches detected
+- Phishing remains primary attack vector
+
+Recommendations:
+1. Accelerate MFA deployment
+2. Enhance phishing awareness training
+3. Automate termination access revocation
+4. Implement geo-blocking for admin interfaces
+
+================================================================================
+Document ID: LOG-INC-2026-Q1 | Classification: Confidential | Page 1 of 3
+================================================================================

@@ -102,7 +102,7 @@ CREATE TABLE vulnerabilities (
     impact INT NOT NULL COMMENT '1-3 scale',
     risk_score INT GENERATED ALWAYS AS (likelihood * impact) STORED,
     risk_level ENUM('low', 'medium', 'high', 'critical') GENERATED ALWAYS AS (
-        CASE 
+        CASE
             WHEN likelihood * impact >= 10 THEN 'critical'
             WHEN likelihood * impact >= 7 THEN 'high'
             WHEN likelihood * impact >= 4 THEN 'medium'
@@ -110,6 +110,7 @@ CREATE TABLE vulnerabilities (
         END
     ) STORED,
     suggested_control TEXT,
+    related_control_codes VARCHAR(255) COMMENT 'Comma-separated ISO 27001 control codes',
     is_active TINYINT(1) DEFAULT 1,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_category (category),
@@ -266,42 +267,43 @@ CREATE TABLE audit_reports (
 
 -- =============================================
 -- INITIAL DATA: Vulnerabilities (OWASP-Based)
+-- Module 4.5: Each vulnerability maps to ISO 27001 controls for automatic checklist generation
 -- =============================================
-INSERT INTO vulnerabilities (vuln_code, vuln_name, category, description, likelihood, impact, suggested_control) VALUES
+INSERT INTO vulnerabilities (vuln_code, vuln_name, category, description, likelihood, impact, suggested_control, related_control_codes) VALUES
 -- Injection
-('INJ-001', 'SQL Injection', 'injection', 'Malicious SQL code is inserted into application queries through user input fields.', 3, 3, 'Implement parameterized queries and input validation for all user-supplied data.'),
-('INJ-002', 'Command Injection', 'injection', 'Attackers execute arbitrary system commands by injecting malicious input.', 2, 3, 'Avoid system command execution; use safe APIs and validate all inputs.'),
-('INJ-003', 'LDAP Injection', 'injection', 'Malicious LDAP queries are constructed from untrusted input.', 2, 3, 'Use parameterized LDAP queries and sanitize user input.'),
+('INJ-001', 'SQL Injection', 'injection', 'Malicious SQL code is inserted into application queries through user input fields.', 3, 3, 'Implement parameterized queries and input validation for all user-supplied data.', 'A.12.5,A.9.1'),
+('INJ-002', 'Command Injection', 'injection', 'Attackers execute arbitrary system commands by injecting malicious input.', 2, 3, 'Avoid system command execution; use safe APIs and validate all inputs.', 'A.12.5,A.12.1'),
+('INJ-003', 'LDAP Injection', 'injection', 'Malicious LDAP queries are constructed from untrusted input.', 2, 3, 'Use parameterized LDAP queries and sanitize user input.', 'A.12.5,A.9.1'),
 
 -- Broken Authentication
-('AUTH-001', 'Weak Password Policy', 'broken_authentication', 'Password requirements are insufficient, allowing weak passwords.', 3, 2, 'Verify password policy enforces minimum 8 characters with complexity requirements.'),
-('AUTH-002', 'No Account Lockout', 'broken_authentication', 'No mechanism to lock accounts after multiple failed login attempts.', 3, 2, 'Implement account lockout after 5 failed attempts with progressive delays.'),
-('AUTH-003', 'Session Hijacking', 'broken_authentication', 'Session tokens can be stolen or predicted by attackers.', 2, 3, 'Use secure session management with HTTPS, regenerate session IDs after login.'),
+('AUTH-001', 'Weak Password Policy', 'broken_authentication', 'Password requirements are insufficient, allowing weak passwords.', 3, 2, 'Verify password policy enforces minimum 8 characters with complexity requirements.', 'A.9.3,A.9.1'),
+('AUTH-002', 'No Account Lockout', 'broken_authentication', 'No mechanism to lock accounts after multiple failed login attempts.', 3, 2, 'Implement account lockout after 5 failed attempts with progressive delays.', 'A.9.3,A.9.2'),
+('AUTH-003', 'Session Hijacking', 'broken_authentication', 'Session tokens can be stolen or predicted by attackers.', 2, 3, 'Use secure session management with HTTPS, regenerate session IDs after login.', 'A.9.3,A.9.4'),
 
 -- Sensitive Data Exposure
-('DATA-001', 'No HTTPS/TLS', 'sensitive_data_exposure', 'Data transmitted in plain text without encryption.', 3, 3, 'Enforce HTTPS/TLS for all communications; implement HSTS.'),
-('DATA-002', 'Weak Encryption', 'sensitive_data_exposure', 'Outdated or weak encryption algorithms are used for sensitive data.', 2, 3, 'Use AES-256 for data at rest and TLS 1.2+ for data in transit.'),
-('DATA-003', 'Exposed Database Backup', 'sensitive_data_exposure', 'Database backups are accessible without proper authentication.', 2, 3, 'Encrypt backups and store in secure, access-controlled locations.'),
+('DATA-001', 'No HTTPS/TLS', 'sensitive_data_exposure', 'Data transmitted in plain text without encryption.', 3, 3, 'Enforce HTTPS/TLS for all communications; implement HSTS.', 'A.12.3,A.12.1'),
+('DATA-002', 'Weak Encryption', 'sensitive_data_exposure', 'Outdated or weak encryption algorithms are used for sensitive data.', 2, 3, 'Use AES-256 for data at rest and TLS 1.2+ for data in transit.', 'A.12.3,A.12.1'),
+('DATA-003', 'Exposed Database Backup', 'sensitive_data_exposure', 'Database backups are accessible without proper authentication.', 2, 3, 'Encrypt backups and store in secure, access-controlled locations.', 'A.12.3,A.9.1'),
 
 -- Access Control Failures
-('AC-001', 'IDOR (Insecure Direct Object Reference)', 'access_control_failures', 'Users can access objects belonging to other users by manipulating identifiers.', 3, 2, 'Implement proper authorization checks for all object access.'),
-('AC-002', 'Privilege Escalation', 'access_control_failures', 'Users can gain elevated privileges beyond their assigned role.', 2, 3, 'Enforce role-based access control and validate permissions server-side.'),
+('AC-001', 'IDOR (Insecure Direct Object Reference)', 'access_control_failures', 'Users can access objects belonging to other users by manipulating identifiers.', 3, 2, 'Implement proper authorization checks for all object access.', 'A.9.1,A.9.4'),
+('AC-002', 'Privilege Escalation', 'access_control_failures', 'Users can gain elevated privileges beyond their assigned role.', 2, 3, 'Enforce role-based access control and validate permissions server-side.', 'A.9.4,A.9.1'),
 
 -- Security Misconfiguration
-('MIS-001', 'Default Credentials', 'security_misconfiguration', 'Systems are using default usernames and passwords.', 3, 3, 'Change all default credentials before deployment; enforce password rotation.'),
-('MIS-002', 'Directory Listing Enabled', 'security_misconfiguration', 'Web server directory listing exposes file structure to attackers.', 2, 2, 'Disable directory listing on all web servers.'),
-('MIS-003', 'Exposed Admin Panel', 'security_misconfiguration', 'Administrative interfaces are publicly accessible.', 3, 2, 'Restrict admin panel access by IP; implement MFA for admin accounts.'),
-('MIS-004', 'Open Unnecessary Ports', 'security_misconfiguration', 'Network services are exposed on unnecessary ports.', 2, 2, 'Conduct regular port scans; close or firewall unnecessary ports.'),
+('MIS-001', 'Default Credentials', 'security_misconfiguration', 'Systems are using default usernames and passwords.', 3, 3, 'Change all default credentials before deployment; enforce password rotation.', 'A.9.3,A.9.2'),
+('MIS-002', 'Directory Listing Enabled', 'security_misconfiguration', 'Web server directory listing exposes file structure to attackers.', 2, 2, 'Disable directory listing on all web servers.', 'A.12.5,A.12.1'),
+('MIS-003', 'Exposed Admin Panel', 'security_misconfiguration', 'Administrative interfaces are publicly accessible.', 3, 2, 'Restrict admin panel access by IP; implement MFA for admin accounts.', 'A.9.4,A.9.1'),
+('MIS-004', 'Open Unnecessary Ports', 'security_misconfiguration', 'Network services are exposed on unnecessary ports.', 2, 2, 'Conduct regular port scans; close or firewall unnecessary ports.', 'A.12.5,A.12.1'),
 
 -- Cross-Site Attacks
-('XSS-001', 'Cross-Site Scripting (XSS)', 'cross_site_attacks', 'Malicious scripts are injected into web pages viewed by other users.', 3, 2, 'Implement output encoding and Content Security Policy headers.'),
-('XSS-002', 'Cross-Site Request Forgery (CSRF)', 'cross_site_attacks', 'Users are tricked into performing unintended actions on authenticated sites.', 2, 2, 'Implement CSRF tokens for all state-changing operations.'),
+('XSS-001', 'Cross-Site Scripting (XSS)', 'cross_site_attacks', 'Malicious scripts are injected into web pages viewed by other users.', 3, 2, 'Implement output encoding and Content Security Policy headers.', 'A.12.5,A.12.1'),
+('XSS-002', 'Cross-Site Request Forgery (CSRF)', 'cross_site_attacks', 'Users are tricked into performing unintended actions on authenticated sites.', 2, 2, 'Implement CSRF tokens for all state-changing operations.', 'A.12.5,A.12.1'),
 
 -- Logging & Monitoring Failure
-('LOG-001', 'No Audit Logs', 'logging_monitoring_failure', 'System does not maintain logs of security-relevant events.', 2, 3, 'Implement comprehensive logging for authentication, access control, and data changes.'),
+('LOG-001', 'No Audit Logs', 'logging_monitoring_failure', 'System does not maintain logs of security-relevant events.', 2, 3, 'Implement comprehensive logging for authentication, access control, and data changes.', 'A.12.4,A.16.1'),
 
 -- Dependency Issues
-('DEP-001', 'Outdated Server Software', 'dependency_issues', 'Server software contains known vulnerabilities due to outdated versions.', 3, 2, 'Implement patch management; regularly update all software components.');
+('DEP-001', 'Outdated Server Software', 'dependency_issues', 'Server software contains known vulnerabilities due to outdated versions.', 3, 2, 'Implement patch management; regularly update all software components.', 'A.12.5,A.12.1');
 
 -- =============================================
 -- INITIAL DATA: ISO 27001 Audit Controls

@@ -36,6 +36,30 @@
             padding-left: 0.75rem !important;
             padding-right: 0.75rem !important;
         }
+        /* Center header content when collapsed */
+        .sidebar-collapsed .sidebar-header-content {
+            justify-content: center !important;
+        }
+        /* Hide toggle button when sidebar is collapsed */
+        .sidebar-collapsed #sidebarToggle {
+            display: none !important;
+        }
+        /* Shield icon sizing and alignment - match dashboard icon */
+        .sidebar-collapsed .fa-shield-alt {
+            margin-right: 0 !important;
+            font-size: 1.25rem !important; /* Same as nav icons */
+        }
+        .sidebar-collapsed .sidebar-header-icon {
+            width: 2.5rem !important;
+            height: 2.5rem !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            margin: 0 !important;
+        }
+        .sidebar-collapsed .sidebar-header-content > div {
+            margin: 0 !important;
+        }
         .main-collapsed {
             margin-left: 5rem !important;
         }
@@ -64,12 +88,14 @@
             <div class="flex flex-col h-full overflow-hidden">
                 <!-- Header with Toggle -->
                 <div class="p-4 border-b border-white/10 flex-shrink-0">
-                    <div class="flex items-center justify-between">
+                    <div class="flex items-center justify-between sidebar-header-content">
                         <div class="flex items-center overflow-hidden flex-1">
-                            <i class="fas fa-shield-alt text-xl text-blue-400 flex-shrink-0"></i>
+                            <div class="w-17 h-17 rounded-lg flex items-center justify-center flex-shrink-0 sidebar-header-icon">
+                                <i class="fas fa-shield-alt text-base text-blue-400"></i>
+                            </div>
                             <h1 class="text-base font-semibold ml-2.5 sidebar-logo-text whitespace-nowrap sidebar-transition">CyberAudit</h1>
                         </div>
-                        <button id="sidebarToggle" onclick="toggleSidebar()" class="w-7 h-7 rounded-md border border-white/20 bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center sidebar-transition flex-shrink-0 -mr-1">
+                        <button id="sidebarToggle" onclick="toggleSidebar()" class="w-7 h-7 rounded-md border border-white/20 bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center sidebar-transition flex-shrink-0">
                             <i class="fas fa-chevron-left text-xs icon-transition"></i>
                         </button>
                     </div>

@@ -1,0 +1,162 @@
+================================================================================
+                    ACCESS CONTROL CONFIGURATION
+                    Server: WEB-PROD-01
+                    Audit Date: February 2026
+================================================================================
+
+SYSTEM INFORMATION
+------------------
+Server Name: WEB-PROD-01
+IP Address: 192.168.1.100
+OS: Ubuntu Server 22.04 LTS
+Role: Production Web Server
+
+================================================================================
+PASSWORD POLICY CONFIGURATION
+================================================================================
+
+File: /etc/pam.d/common-password
+
+Password Quality Settings:
+--------------------------
+password requisite pam_pwquality.so retry=3 minlen=12 dcredit=-1 ucredit=-1 ocredit=-1 lcredit=-1
+
+Configuration Explanation:
+- retry=3: Allow 3 attempts before failure
+- minlen=12: Minimum 12 characters
+- dcredit=-1: Require at least 1 digit
+- ucredit=-1: Require at least 1 uppercase letter
+- ocredit=-1: Require at least 1 special character
+- lcredit=-1: Require at least 1 lowercase letter
+
+================================================================================
+ACCOUNT LOCKOUT POLICY
+================================================================================
+
+File: /etc/pam.d/common-auth
+
+Lockout Settings:
+-----------------
+auth required pam_faillock.so preauth silent audit deny=5 unlock_time=1800
+auth [default=die] pam_faillock.so authfail audit deny=5 unlock_time=1800
+
+Configuration Explanation:
+- deny=5: Lock account after 5 failed attempts
+- unlock_time=1800: Auto-unlock after 30 minutes (1800 seconds)
+- audit: Log all authentication failures
+
+================================================================================
+SSH CONFIGURATION
+================================================================================
+
+File: /etc/ssh/sshd_config
+
+SSH Security Settings:
+----------------------
+Port 2222
+Protocol 2
+PermitRootLogin no
+PasswordAuthentication no
+PubkeyAuthentication yes
+MaxAuthTries 3
+ClientAliveInterval 300
+ClientAliveCountMax 2
+X11Forwarding no
+AllowTcpForwarding no
+AllowUsers admin secops webadmin
+
+Configuration Explanation:
+- Non-standard port (2222) reduces automated attacks
+- Root login disabled
+- Password authentication disabled (keys only)
+- Maximum 3 authentication attempts
+- Session timeout after 5 minutes inactivity
+- Restricted user list
+
+================================================================================
+SUDO CONFIGURATION
+================================================================================
+
+File: /etc/sudoers
+
+Privileged Access Settings:
+---------------------------
+# Require password for sudo
+Defaults passwd_timeout=5
+Defaults timestamp_timeout=15
+
+# Log all sudo commands
+Defaults logfile="/var/log/sudo.log"
+Defaults log_input, log_output
+
+# User privileges
+admin ALL=(ALL:ALL) ALL
+secops ALL=(ALL) /usr/bin/systemctl, /usr/bin/journalctl
+webadmin ALL=(ALL) /usr/bin/systemctl restart nginx, /usr/bin/systemctl restart php*
+
+================================================================================
+FIREWALL RULES (UFW)
+================================================================================
+
+Command: ufw status verbose
+
+Status: active
+Logging: on (medium)
+Default: deny (incoming), allow (outgoing), disabled (routed)
+
+Active Rules:
+-------------
+To                         Action      From
+--                         ------      ----
+2222/tcp                   ALLOW       Anywhere
+80/tcp                     ALLOW       Anywhere
+443/tcp                    ALLOW       Anywhere
+2222/tcp (v6)              ALLOW       Anywhere (v6)
+80/tcp (v6)                ALLOW       Anywhere (v6)
+443/tcp (v6)               ALLOW       Anywhere (v6)
+
+================================================================================
+AUDIT LOGGING CONFIGURATION
+================================================================================
+
+File: /etc/audit/auditd.conf
+
+Audit Settings:
+---------------
+max_log_file = 100
+num_logs = 5
+flush = INCREMENTAL_ASYNC
+freq = 50
+space_left = 75
+action = email
+admin_space_left = 50
+admin_space_left_action = SUSPEND
+
+Monitored Events:
+-----------------
+- All authentication attempts
+- All sudo commands
+- File access in /etc, /var/log, /home
+- Network configuration changes
+- Service start/stop events
+
+================================================================================
+COMPLIANCE VERIFICATION
+================================================================================
+
+ISO/IEC 27001 Control: A.9.1 - Access Control Policy
+Status: COMPLIANT
+
+Evidence:
+[x] Password policy enforces complexity
+[x] Account lockout after failed attempts
+[x] Privileged access restricted
+[x] SSH hardened configuration
+[x] Audit logging enabled
+
+Verified By: Security Team
+Date: February 20, 2026
+
+================================================================================
+Document ID: CFG-ACC-001 | Classification: Confidential | Page 1 of 2
+================================================================================

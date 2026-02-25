@@ -12,11 +12,11 @@
         const mainContent = document.getElementById('mainContent');
         const toggleBtn = document.getElementById('sidebarToggle');
         const toggleIcon = toggleBtn.querySelector('i');
-        
+
         if (sidebar) {
             sidebar.classList.toggle('sidebar-collapsed');
             mainContent.classList.toggle('main-collapsed');
-            
+
             // Rotate chevron icon 180deg smoothly
             if (toggleIcon) {
                 if (sidebar.classList.contains('sidebar-collapsed')) {

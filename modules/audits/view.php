@@ -85,11 +85,73 @@ try {
     
     $applicableCount = $totalCount - $notApplicableCount;
     $compliancePercentage = $applicableCount > 0 ? ($compliantCount / $applicableCount) * 100 : 0;
-    
+
 } catch (PDOException $e) {
     setFlash('error', 'An error occurred.');
     header('Location: /?page=audit');
     exit;
+}
+
+// Handle auto-generate checklist from vulnerabilities (Module 4.5)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('action') === 'auto_generate_checklist') {
+    $csrfToken = post('csrf_token');
+    
+    if (verifyCSRFToken($csrfToken)) {
+        try {
+            $db = getDB();
+            $generatedCount = 0;
+            
+            // Get all vulnerabilities for assets in this organization
+            $stmt = $db->prepare('
+                SELECT DISTINCT v.id, v.vuln_name, v.vuln_code, v.related_control_codes, v.suggested_control
+                FROM vulnerabilities v
+                INNER JOIN asset_vulnerabilities av ON v.id = av.vulnerability_id
+                INNER JOIN assets a ON av.asset_id = a.id
+                WHERE a.organization_id = ? AND av.status = "identified"
+            ');
+            $stmt->execute([$audit['organization_id']]);
+            $vulnerabilities = $stmt->fetchAll();
+            
+            // Get existing controls for this audit
+            $stmt = $db->prepare('SELECT control_id FROM audit_results WHERE audit_session_id = ?');
+            $stmt->execute([$id]);
+            $existingControls = array_column($stmt->fetchAll(), 'control_id');
+            
+            // Get all controls mapped from vulnerabilities
+            $allControlCodes = [];
+            foreach ($vulnerabilities as $vuln) {
+                if (!empty($vuln['related_control_codes'])) {
+                    $codes = explode(',', $vuln['related_control_codes']);
+                    foreach ($codes as $code) {
+                        $allControlCodes[trim($code)] = true;
+                    }
+                }
+            }
+            
+            // For each control code, find the control and add to audit if not exists
+            foreach (array_keys($allControlCodes) as $controlCode) {
+                $stmt = $db->prepare('SELECT id FROM audit_controls WHERE control_code = ?');
+                $stmt->execute([$controlCode]);
+                $control = $stmt->fetch();
+                
+                if ($control && !in_array($control['id'], $existingControls)) {
+                    $stmt = $db->prepare('
+                        INSERT INTO audit_results (audit_session_id, control_id, compliance_status, assessed_by)
+                        VALUES (?, ?, "partially_compliant", ?)
+                    ');
+                    $stmt->execute([$id, $control['id'], getCurrentUserId()]);
+                    $generatedCount++;
+                    $existingControls[] = $control['id'];
+                }
+            }
+            
+            setFlash('success', "Auto-generated {$generatedCount} checklist items from identified vulnerabilities!");
+            header('Location: /modules/audits/view.php?id=' . $id . '&tab=checklist');
+            exit;
+        } catch (PDOException $e) {
+            setFlash('error', 'An error occurred while generating checklist.');
+        }
+    }
 }
 
 // Handle updating audit result
@@ -277,10 +339,37 @@ endif;
             <i class="fas fa-folder-open mr-2"></i>Evidence (<?= count($evidence) ?>)
         </a>
     </div>
-    
+
     <?php if ($tab === 'checklist'): ?>
     <!-- Control Checklist -->
     <div>
+        <!-- Module 4.5: Auto-generate checklist from vulnerabilities -->
+        <div class="bg-purple-50 border border-purple-200 rounded-lg p-4 mb-6">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h3 class="font-semibold text-purple-800">
+                        <i class="fas fa-magic mr-2"></i>Auto-Generate Checklist from Vulnerabilities
+                    </h3>
+                    <p class="text-sm text-purple-700 mt-1">
+                        Automatically create checklist items based on vulnerabilities identified in assets.
+                    </p>
+                </div>
+                <form method="POST" onsubmit="return confirm('This will add checklist items for all controls related to identified vulnerabilities. Continue?')">
+                    <input type="hidden" name="csrf_token" value="<?= generateCSRFToken() ?>">
+                    <input type="hidden" name="action" value="auto_generate_checklist">
+                    <button type="submit" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition">
+                        <i class="fas fa-bolt mr-2"></i>Generate Checklist
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <?php if (empty($results)): ?>
+        <div class="text-center py-12 text-gray-500">
+            <i class="fas fa-clipboard-list text-6xl mb-4 text-gray-300"></i>
+            <p>No checklist items yet. Use the auto-generate button above or add controls manually.</p>
+        </div>
+        <?php endif; ?>
         <?php
         $currentCategory = '';
         foreach ($results as $result):

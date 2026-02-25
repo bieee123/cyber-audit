@@ -1,0 +1,118 @@
+================================================================================
+                         BACKUP PROCEDURE DOCUMENT
+                              Version 1.5
+                         Last Updated: Feb 2026
+================================================================================
+
+1. PURPOSE
+----------
+This document defines the backup procedures to ensure data recovery in case
+of system failure, data corruption, or disaster scenarios.
+
+2. BACKUP SCHEDULE
+------------------
+
+2.1 Daily Backups
+- Time: 2:00 AM daily
+- Type: Incremental backup
+- Retention: 30 days
+- Storage: Primary backup server + Cloud storage
+
+2.2 Weekly Backups
+- Time: Sunday 1:00 AM
+- Type: Full backup
+- Retention: 12 weeks
+- Storage: Off-site backup facility
+
+2.3 Monthly Backups
+- Time: First Sunday of month
+- Type: Full backup with verification
+- Retention: 12 months
+- Storage: Off-site + Archive storage
+
+3. BACKUP SCOPE
+---------------
+
+3.1 Systems Covered
+- Database servers (MySQL, PostgreSQL)
+- Application servers
+- File servers
+- Configuration files
+- Email servers
+
+3.2 Data Categories
+- Customer data (Critical)
+- Financial records (Critical)
+- Application code (High)
+- System configurations (High)
+- User documents (Medium)
+
+4. BACKUP VERIFICATION
+----------------------
+
+4.1 Weekly Verification
+- Random file restoration test
+- Integrity check using checksums
+- Documentation of results
+
+4.2 Monthly Verification
+- Full system restoration test
+- Recovery time objective (RTO) measurement
+- Recovery point objective (RPO) validation
+
+5. RESPONSIBILITIES
+-------------------
+
+5.1 IT Operations Team
+- Execute backup jobs
+- Monitor backup success/failure
+- Investigate and resolve backup errors
+- Maintain backup logs
+
+5.2 System Administrators
+- Verify backup completion daily
+- Perform restoration tests
+- Update backup procedures as needed
+
+6. INCIDENT RESPONSE
+--------------------
+
+6.1 Backup Failure
+- Immediate notification to IT Operations
+- Investigation within 4 hours
+- Remediation within 24 hours
+- Escalation to management if critical
+
+7. LOGS AND RECORDS
+-------------------
+All backup operations shall be logged including:
+- Backup start and end time
+- Data volume backed up
+- Success/failure status
+- Errors encountered
+- Remediation actions taken
+
+8. COMPLIANCE
+-------------
+This procedure complies with:
+- ISO/IEC 27001 A.12.3 (Backup)
+- Internal Information Security Policy
+- Business continuity requirements
+
+================================================================================
+Document ID: PROC-003 | Classification: Internal | Page 1 of 2
+================================================================================
+
+BACKUP LOG TEMPLATE
+-------------------
+Date: _______________
+System: _____________
+Backup Type: _________
+Start Time: _________
+End Time: ___________
+Status: [ ] Success [ ] Failed
+Errors: _____________
+Action Taken: _______
+Verified By: ________
+
+================================================================================
